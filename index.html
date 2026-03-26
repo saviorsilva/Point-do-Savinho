@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Point do Savinho | Cardápio Digital</title>
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#4e342e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Point Savinho">
+    <link rel="apple-touch-icon" href="logo.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root { --primary: #4e342e; --accent: #b76e4b; --bg: #fcfaf5; --success: #27ae60; --price: #e67e22; --error: #dc3545; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { background-color: var(--bg); color: #2c1e1a; padding-bottom: 140px; overscroll-behavior-y: contain; }
+
+        header { background: white; padding: 15px 0; text-align: center; border-bottom: 4px solid var(--accent); position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .logo-img { max-width: 140px; }
+
+        .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+
+        /* Categorias Navegação */
+        .nav-tabs { display: flex; overflow-x: auto; gap: 8px; padding: 10px 5px; margin-bottom: 20px; position: sticky; top: 85px; background: var(--bg); z-index: 999; scrollbar-width: none; }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { background: white; border: 1.5px solid var(--accent); padding: 8px 18px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 700; color: var(--primary); white-space: nowrap; transition: 0.3s; }
+        .tab-btn.active { background: var(--accent); color: white; }
+
+        /* Itens do Cardápio */
+        .menu-section { display: none; animation: fadeIn 0.4s; }
+        .menu-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card-item { background: white; padding: 15px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border-left: 5px solid transparent; }
+        .item-info b { display: block; font-size: 1rem; color: var(--primary); }
+        .item-info span { color: var(--price); font-weight: 700; font-family: 'Oswald'; font-size: 1.1rem; }
+
+        /* Controles de Quantidade */
+        .qty-wrapper { display: flex; align-items: center; gap: 12px; background: #f8f9fa; padding: 6px; border-radius: 12px; border: 1px solid #eee; }
+        .btn-qty { background: var(--primary); color: white; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+        .qty-num { min-width: 20px; text-align: center; font-weight: 700; color: var(--primary); }
+
+        /* Formulário de Finalização */
+        .order-card { background: white; padding: 20px; border-radius: 20px; border-top: 6px solid var(--accent); margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        label { font-size: 0.75rem; font-weight: 700; color: #666; display: block; margin-bottom: 5px; text-transform: uppercase; }
+        .form-input { width: 100%; padding: 12px; border-radius: 8px; border: 1.5px solid #eee; font-size: 16px !important; outline: none; }
+        .form-input:focus { border-color: var(--accent); }
+        .msg-erro { display: none; color: var(--error); font-size: 0.8rem; font-weight: bold; margin-top: 5px; }
+
+        .modal-btn { width: 100%; padding: 14px; margin: 8px 0; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1rem; }
+        .btn-checkout { background: var(--success); color: white; }
+
+        /* Rodapé Fixo */
+        .footer-fixed { position: fixed; bottom: 0; width: 100%; background: var(--primary); color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; border-top: 4px solid var(--price); z-index: 1001; }
+        .total-box b { font-size: 1.4rem; font-family: 'Oswald'; color: #ffca28; }
+        .btn-ir-pagar { background: var(--success); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="logo.png" alt="Point do Savinho" class="logo-img" onerror="this.src='https://via.placeholder.com/140x50?text=Point+do+Savinho'">
+</header>
+
+<div class="container" id="menu-container">
+    <div class="nav-tabs" id="tab-nav">
+        <button class="tab-btn active" onclick="showCat('Carnes', this)">CARNES</button>
+        <button class="tab-btn" onclick="showCat('Frango', this)">FRANGO / OMELETE</button>
+        <button class="tab-btn" onclick="showCat('Porções', this)">PORÇÕES</button>
+        <button class="tab-btn" onclick="showCat('Combos', this)">COMBOS</button>
+        <button class="tab-btn" onclick="showCat('Bebidas', this)">BEBIDAS</button>
+    </div>
+    <div id="menu-box"></div>
+</div>
+
+<div class="container" id="form-final" style="display:none;">
+    <button onclick="voltarAoMenu()" style="background: none; border: none; color: var(--accent); font-weight: bold; cursor: pointer; margin-bottom: 15px; font-size: 1rem;">
+        <i class="fa fa-arrow-left"></i> Voltar ao Cardápio
+    </button>
+    
+    <div class="order-card">
+        <h3 style="font-family:'Oswald'; margin-bottom: 20px; color: var(--primary); text-align:center;">📦 FINALIZAR PEDIDO</h3>
+        
+        <div class="form-group">
+            <label>Seu Nome</label>
+            <input type="text" id="nome-cli" class="form-input" placeholder="Ex: João Silva">
+        </div>
+
+        <div class="form-group">
+            <label>CEP (Franco da Rocha)</label>
+            <input type="text" id="cep-cli" class="form-input" placeholder="07800-000" maxlength="9" onblur="buscarCEP()">
+            <p id="msg-erro-cep" class="msg-erro">⚠️ Atendemos apenas Franco da Rocha!</p>
+        </div>
+
+        <div class="form-group">
+            <label>Endereço e Número</label>
+            <input type="text" id="end-cli" class="form-input" placeholder="Rua, número e complemento">
+        </div>
+
+        <div class="form-group">
+            <label>Bairro</label>
+            <input type="text" id="bairro-cli" class="form-input" readonly placeholder="Preenchido pelo CEP">
+        </div>
+
+        <div class="form-group">
+            <label>Forma de Pagamento</label>
+            <select id="pag-cli" class="form-input">
+                <option value="Pix">Pix</option>
+                <option value="Cartão">Cartão (Maquininha)</option>
+                <option value="Dinheiro">Dinheiro</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Observações (Opcional)</label>
+            <textarea id="obs-cli" class="form-input" style="height:60px; resize:none;" placeholder="Ex: Sem cebola, troco para R$ 50..."></textarea>
+        </div>
+
+        <button class="modal-btn btn-checkout" onclick="enviarWhatsApp()">
+            <i class="fab fa-whatsapp"></i> ENVIAR PEDIDO VIA WHATSAPP
+        </button>
+    </div>
+</div>
+
+<div class="footer-fixed">
+    <div class="total-box">
+        Total:<br>
+        <b id="total-text">R$ 0,00</b>
+    </div>
+    <button class="btn-ir-pagar" id="btn-finish" onclick="irParaFinalizar()">
+        PAGAR (<span id="itens-count">0</span>)
+    </button>
+</div>
+
+<script>
+    const cardapio = {
+        "Carnes": [
+            {n: "Contra filé acebolado", p: 25.00}, {n: "Contra filé com fritas", p: 26.00},
+            {n: "Bisteca", p: 20.00}, {n: "Bisteca com fritas", p: 23.00},
+            {n: "Bife a cavalo", p: 26.00}, {n: "Parmegiana de carne", p: 26.00},
+            {n: "Marmita com Espetinho", p: 14.00}, {n: "Calabresa com Fritas", p: 23.00}, {n: "Espetinho avulso", p: 8.00}
+        ],
+        "Frango": [
+            {n: "Filé de frango", p: 20.00}, {n: "Filé de frango com fritas", p: 23.00},
+            {n: "Frango a passarinho", p: 20.00}, {n: "Parmegiana de frango", p: 24.00}, {n: "Omelete", p: 18.00}
+        ],
+        "Porções": [
+            {n: "Batata Pequena", p: 12.00}, {n: "Batata Grande", p: 20.00},
+            {n: "Calabresa Acebolada", p: 30.00}, {n: "Calabresa com Fritas (G)", p: 40.00}
+        ],
+        "Combos": [
+            {n: "Combo Parmegiana Frango + Coca", p: 28.00}, {n: "Combo Parmegiana Carne + Coca", p: 30.00},
+            {n: "Combo Filé Frango + Coca", p: 24.00}, {n: "Combo Contra-Filé + Coca", p: 29.00}
+        ],
+        "Bebidas": [
+            {n: "Refrigerante Lata", p: 6.00}, {n: "Suco Del Valle", p: 6.00},
+            {n: "Suco Ponchito", p: 5.00}, {n: "Água Mineral", p: 4.00}
+        ]
+    };
+
+    let cart = JSON.parse(localStorage.getItem('point_savinho_cart')) || {};
+    let taxaEntrega = 0;
+    let categoriaAtual = 'Carnes';
+
+    function render() {
+        const box = document.getElementById('menu-box');
+        box.innerHTML = '';
+
+        for (let cat in cardapio) {
+            let section = document.createElement('div');
+            section.className = 'menu-section' + (cat === categoriaAtual ? ' active' : '');
+            section.id = `cat-${cat}`;
+            
+            let html = `<div class="menu-grid">`;
+            cardapio[cat].forEach(i => {
+                const qtd = cart[i.n] ? cart[i.n].q : 0;
+                html += `
+                    <div class="card-item">
+                        <div class="item-info"><b>${i.n}</b><span>R$ ${i.p.toFixed(2).replace('.',',')}</span></div>
+                        <div class="qty-wrapper">
+                            <button class="btn-qty" onclick="updateQty('${i.n}', ${i.p}, -1)">-</button>
+                            <span class="qty-num">${qtd}</span>
+                            <button class="btn-qty" onclick="updateQty('${i.n}', ${i.p}, 1)">+</button>
+                        </div>
+                    </div>`;
+            });
+            section.innerHTML = html + `</div>`;
+            box.appendChild(section);
+        }
+        calcTotal();
+    }
+
+    function updateQty(n, p, change) {
+        if(!cart[n]) cart[n] = {q:0, v:p};
+        cart[n].q += change;
+        if(cart[n].q <= 0) delete cart[n];
+        
+        localStorage.setItem('point_savinho_cart', JSON.stringify(cart));
+        render();
+    }
+
+    function calcTotal() {
+        let subtotal = 0, qtd = 0;
+        for(let n in cart) { subtotal += (cart[n].q * cart[n].v); qtd += cart[n].q; }
+        
+        const valorFinal = qtd > 0 ? (subtotal + taxaEntrega) : 0;
+        document.getElementById('total-text').innerText = `R$ ${valorFinal.toFixed(2).replace('.',',')}`;
+        document.getElementById('itens-count').innerText = qtd;
+        document.getElementById('btn-finish').style.opacity = qtd > 0 ? "1" : "0.5";
+    }
+
+    function showCat(cat, btn) {
+        categoriaAtual = cat;
+        document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(`cat-${cat}`).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    async function buscarCEP() {
+        const cep = document.getElementById('cep-cli').value.replace(/\D/g, '');
+        if(cep.length !== 8) return;
+
+        try {
+            const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+            const dados = await res.json();
+            
+            if(dados.erro || dados.localidade !== "Franco da Rocha") {
+                document.getElementById('msg-erro-cep').style.display = 'block';
+                taxaEntrega = 0;
+            } else {
+                document.getElementById('msg-erro-cep').style.display = 'none';
+                document.getElementById('bairro-cli').value = dados.bairro;
+                document.getElementById('end-cli').value = dados.logradouro + ", ";
+                
+                const b = dados.bairro.toLowerCase();
+                if(b.includes("vitoria") || b.includes("lagoa")) taxaEntrega = 3.00;
+                else if(b.includes("centro") || b.includes("companhia")) taxaEntrega = 5.00;
+                else taxaEntrega = 8.00;
+                
+                calcTotal();
+            }
+        } catch (e) { console.error("Erro API CEP"); }
+    }
+
+    function irParaFinalizar() { 
+        if(Object.keys(cart).length === 0) return alert("Seu carrinho está vazio!");
+        document.getElementById('menu-container').style.display='none'; 
+        document.getElementById('form-final').style.display='block';
+        window.scrollTo(0,0);
+    }
+    
+    function voltarAoMenu() {
+        document.getElementById('menu-container').style.display='block'; 
+        document.getElementById('form-final').style.display='none';
+    }
+
+    function enviarWhatsApp() {
+        const nome = document.getElementById('nome-cli').value;
+        const end = document.getElementById('end-cli').value;
+        const bairro = document.getElementById('bairro-cli').value;
+        const pag = document.getElementById('pag-cli').value;
+        const obs = document.getElementById('obs-cli').value;
+        
+        if(!nome || !end || !bairro) return alert("Preencha todos os campos de entrega!");
+
+        let itens = "";
+        for(let n in cart) {
+            itens += `*${cart[n].q}x* ${n}%0A`;
+        }
+
+        const msg = `*🍔 NOVO PEDIDO - POINT DO SAVINHO*%0A%0A` +
+                    `*CLIENTE:* ${nome}%0A` +
+                    `*ENDEREÇO:* ${end}%0A` +
+                    `*BAIRRO:* ${bairro}%0A` +
+                    `----------------------------%0A` +
+                    itens +
+                    `----------------------------%0A` +
+                    `*TAXA:* R$ ${taxaEntrega.toFixed(2)}%0A` +
+                    `*TOTAL:* ${document.getElementById('total-text').innerText}%0A` +
+                    `*PAGAMENTO:* ${pag}%0A` +
+                    `*OBS:* ${obs}`;
+
+        window.open(`https://wa.me/5511913319542?text=${msg}`);
+        
+        // Limpeza após envio
+        cart = {};
+        localStorage.removeItem('point_savinho_cart');
+        render();
+        voltarAoMenu();
+    }
+
+    document.getElementById('cep-cli').addEventListener('input', (e) => {
+        let v = e.target.value.replace(/\D/g, '');
+        if (v.length > 5) v = v.replace(/^(\d{5})(\d)/, '$1-$2');
+        e.target.value = v;
+    });
+
+    render();
+</script>
+</body>
+</html>
